@@ -1,6 +1,6 @@
 {
   "name": "sold-universal-sdk-js",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "TypeScript/JavaScript SDK for Akamai Bot Manager and DataDome. Generate sensor data, pixel, sbsd, DataDome interstitial, slider and tags payloads without headless browsers.",
   "type": "module",
   "main": "index.js",
