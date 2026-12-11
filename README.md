@@ -1,6 +1,6 @@
 # Universal SDK — TypeScript / JavaScript
 
-TypeScript/JavaScript SDK for **Akamai Bot Manager**: sensor data generation, pixel and SBSD challenges, sec-cpt solving and `_abck` cookie validation.
+TypeScript/JavaScript SDK for **Akamai Bot Manager** (sensor data generation, pixel and SBSD challenges, sec-cpt solving and `_abck` cookie validation) and **DataDome** (interstitial, slider and tags).
 
 ## 🔑 Getting API Access
 
@@ -140,6 +140,82 @@ const next = await generateSbsdPayload(session, new SbsdInput(
 ));
 // first.payload / next.payload is the body to post to the sbsd endpoint
 ```
+
+## 🎯 DataDome
+
+Solve **DataDome** interstitial pages and slider captchas, and generate tags payloads. Every DataDome function returns
+an object (`payload` plus `clientHints`), so fields the API adds later arrive without breaking your code.
+
+### Device check link and challenge bundle
+
+```typescript
+import {
+    parseInterstitialDeviceCheckUrl,
+    parseSliderDeviceCheckUrl,
+    parseChallengeScriptUrl,
+} from 'sold-universal-sdk-js';
+
+const deviceLink = parseInterstitialDeviceCheckUrl(blockedHtml, datadomeCookie, referer);
+// or, for a captcha: parseSliderDeviceCheckUrl(blockedHtml, datadomeCookie, referer).url
+// GET deviceLink with your own client and keep the body as html
+
+// DataDome serves the bundle either inlined or with a <script defer src="...">, per request
+let script: string | undefined;
+const scriptUrl = parseChallengeScriptUrl(html);
+if (scriptUrl !== null) {
+    script = await yourClient.get(scriptUrl); // same client, proxy and headers as the challenge page
+}
+```
+
+Pass the bundle as `script`. The SDK sends only its sha256 first and the bundle itself only when the API has not seen
+it yet, so a bundle crosses the network once for every client, not once per solve.
+
+### Interstitial
+
+```typescript
+import { generateInterstitialPayload, InterstitialInput } from 'sold-universal-sdk-js';
+
+const result = await generateInterstitialPayload(session, new InterstitialInput(
+    userAgent, deviceLink, html, ip, acceptLanguage, script
+));
+// POST result.payload to https://geo.captcha-delivery.com/interstitial/
+```
+
+### Slider
+
+```typescript
+import { generateSliderPayload, SliderInput } from 'sold-universal-sdk-js';
+
+const result = await generateSliderPayload(session, new SliderInput(
+    userAgent, deviceLink, html, puzzleBase64, pieceBase64, parentUrl, ip, acceptLanguage, script
+));
+// GET result.payload (the check URL)
+```
+
+### Tags
+
+```typescript
+import { generateTagsPayload, TagsInput } from 'sold-universal-sdk-js';
+
+const result = await generateTagsPayload(session, new TagsInput(
+    userAgent, ddk, referer, "ch", ip, acceptLanguage, version, datadomeCookie
+));
+// "ch" the first time, "le" the second; POST result.payload to DataDome's collector
+```
+
+### HTTP/1.1 (`h1`)
+
+`h1` is an optional argument specific to this API (code written for the upstream SDK never passes it, and works
+unchanged). Pass `true` as the last argument of `InterstitialInput` or `SliderInput` when your connection to
+`geo.captcha-delivery.com` speaks HTTP/1.1: some exits answer in it, and the payload POST then goes over it too. The
+payload then declares `http/1.1` instead of `h2`, so it matches the connection that carries it. Leave it undefined on
+HTTP/2, which is what its absence means.
+
+### Client hints
+
+`clientHints` holds the Accept-CH headers of the device the payload was generated for, keyed by lowercase header
+name and ready to send verbatim. Send `sec-ch-ua`, `sec-ch-ua-mobile` and `sec-ch-ua-platform` on every request, and
+any other hint only if the site asked for it in its `Accept-CH` response header.
 
 ## 📄 License
 

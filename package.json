@@ -1,7 +1,7 @@
 {
   "name": "sold-universal-sdk-js",
   "version": "1.1.0",
-  "description": "TypeScript/JavaScript SDK for Akamai Bot Manager. Generate sensor data, pixel, sbsd and cookies without headless browsers.",
+  "description": "TypeScript/JavaScript SDK for Akamai Bot Manager and DataDome. Generate sensor data, pixel, sbsd, DataDome interstitial, slider and tags payloads without headless browsers.",
   "type": "module",
   "main": "index.js",
   "homepage": "https://sold-out.dev",
@@ -16,6 +16,8 @@
     ".": "./index.js",
     "./akamai": "./akamai/index.js",
     "./akamai/*": "./akamai/*.js",
+    "./datadome": "./datadome/index.js",
+    "./datadome/*": "./datadome/*.js",
     "./shared": "./shared/index.js",
     "./shared/*": "./shared/*.js"
   },
@@ -26,6 +28,7 @@
   },
   "keywords": [
     "akamai",
+    "datadome",
     "bot-protection",
     "bypass",
     "anti-bot",
